@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERROR</title>
+<style>
+  html, body { margin:0; height:100%; background:#008080; overflow:hidden; font-family: Tahoma, Arial, sans-serif; }
+  .win { position:absolute; width:260px; background:#c0c0c0; border:2px outset #fff; box-shadow:2px 2px 0 #000; }
+  .bar { background:linear-gradient(90deg,#000080,#1084d0); color:#fff; padding:3px 6px; font-weight:bold; font-size:13px; display:flex; justify-content:space-between; }
+  .body { padding:14px; display:flex; gap:10px; align-items:center; font-size:14px; }
+  .icon { width:32px; height:32px; border-radius:50%; background:#d00; color:#fff; font-weight:bold; font-size:22px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .ok { text-align:center; padding-bottom:10px; }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-6px,4px); }
+    50% { transform: translate(6px,-4px); }
+    75% { transform: translate(-4px,-6px); }
+  }
+  body.shaking { animation: shake 0.15s infinite; }
+  #stop {
+    position:fixed; bottom:4px; right:4px; width:14px; height:14px;
+    background:#008080; border:none; opacity:0.15; z-index:999999; cursor:default;
+  }
+  #stop:hover { opacity:0.4; }
+</style>
+</head>
+<body>
+<button id="stop" title=""></button>
+
+<script>
+const MAX = 500;
+let n = 0, timer = null, z = 1;
+let audioCtx;
+
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = 220 + Math.random()*300;
+    g.gain.value = 0.04;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + 0.08);
+  } catch(e) {}
+}
+
+function spawn() {
+  if (n >= MAX) { clearInterval(timer); return; }
+  n++;
+  const w = document.createElement('div');
+  w.className = 'win';
+  w.style.left = Math.random() * Math.max(0, innerWidth - 270) + 'px';
+  w.style.top  = Math.random() * Math.max(0, innerHeight - 130) + 'px';
+  w.style.zIndex = z++;
+  w.innerHTML = '<div class="bar"><span>ERROR</span><span>✕</span></div>' +
+    '<div class="body"><div class="icon">!</div><div>ERROR ERROR ERROR</div></div>' +
+    '<div class="ok"><button>Aceptar</button></div>';
+  w.querySelector('button').onclick = () => { w.remove(); spawn(); spawn(); };
+  document.body.appendChild(w);
+  document.title = 'ERROR ' + (n % 2 ? '⚠' : '✖');
+  beep();
+  if (n % 15 === 0) {
+    document.body.classList.add('shaking');
+    setTimeout(() => document.body.classList.remove('shaking'), 300);
+  }
+}
+
+document.getElementById('stop').onclick = () => {
+  clearInterval(timer);
+  document.querySelectorAll('.win').forEach(e => e.remove());
+  document.title = 'ERROR';
+};
+
+timer = setInterval(spawn, 180);
+spawn();
+
+// abre una única pestaña nueva (una sola vez)
+window.open('https://www.google.com', '_blank');
+</script>
+</body>
+</html>
